@@ -1,40 +1,41 @@
 
-name: Build CircleTube Pro APK
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+    <application
+        android:allowBackup="true"
+        android:label="CircleTube Pro"
+        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:usesCleartextTraffic="false">
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+        <activity
+            android:name="com.nawaplayer.floating.MainActivity"
+            android:exported="true">
 
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
 
-      - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+        </activity>
 
-      - name: Extract project ZIP
-        run: unzip -q CircleTubePro.zip -d source
+        <service
+            android:name="com.nawaplayer.floating.FloatingPlayerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
 
-      - name: Build Android APK
-        run: gradle --no-daemon -p source assembleDebug
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Floating video player" />
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: CircleTubePro-APK
-          path: source/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+        </service>
+
+    </application>
+
+</manifest>
